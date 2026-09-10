@@ -224,7 +224,7 @@ class IMFSampleList:
         else:
             return _quantile(self.sampled_quantities[name], quantiles)
 
-    def save(self, filename, additional_attributes=None):
+    def save(self, filename, additional_attributes=None, compression=True):
         """
         Save to `filename` as a hdf5 file.
 
@@ -238,13 +238,21 @@ class IMFSampleList:
 
         Can be loaded using the `load` class method.
         """
+        if compression:
+            compression_kwargs = {
+                "shuffle": True,  # No significant speed penalty, lossless.
+                "compression": "gzip"  # pretty standard compression
+            }
+        else:
+            compression_kwargs = {}
+
         with h5File(filename, "w") as fileout:
             fileout.create_dataset("Number_of_samples", data=self.Nsamples)
 
             fileout.create_group("Samples")
             for i, sample in enumerate(self.sample_list):
                 sample_group = fileout["Samples"].create_group(f"sample {i}")
-                sample_group.create_dataset("Masses", data=sample.masses)
+                sample_group.create_dataset("Masses", data=sample.masses, **compression_kwargs)
                 sample_group["Masses"].attrs.create("Units", "solar mass", dtype=string_dtype)
                 sample_group.create_dataset("Target_mass", data=sample.target_mass)
                 sample_group["Target_mass"].attrs.create("Units", "solar mass", dtype=string_dtype)
@@ -256,9 +264,9 @@ class IMFSampleList:
                 if quantity in self.averaged_quantities:
                     quantity_group.create_dataset("IMF Averaged", data=self.averaged_quantities[quantity])
                 if quantity in self.sampled_quantities:
-                    quantity_group.create_dataset("Sampled", data=self.sampled_quantities[quantity])
+                    quantity_group.create_dataset("Sampled", data=self.sampled_quantities[quantity], **compression_kwargs)
                 if quantity in self.residuals:
-                    quantity_group.create_dataset("Residuals", data=self.residuals[quantity])
+                    quantity_group.create_dataset("Residuals", data=self.residuals[quantity], **compression_kwargs)
                     quantity_group["Residuals"].attrs.create("Definition", "(sampled_quantity - averaged_quantity) / averaged_quantity")
 
             if additional_attributes is not None:

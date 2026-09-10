@@ -51,6 +51,6 @@ from .initialmassfunction import (
     )
 from .sampling.sampling import draw_samples
 
-__version__ = "0.10.2"
+__version__ = "0.11.2"
 
 __all__ = initialmassfunction.__all__ + ["draw_samples"]
