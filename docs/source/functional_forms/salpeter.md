@@ -8,12 +8,12 @@ This is implemented in the {py:class}`~pimf.initialmassfunction.PowerLawIMF` cla
 ## Integrals
 
 ### Total number of stars
-$$\begin{align}
+\begin{align*}
 \int^{M_\textrm{max}}_{M_\textrm{min}}\xi(M)\mathrm{d}M 
     &= \xi_0\int^{M_\textrm{max}}_{M_\textrm{min}}M^\alpha\mathrm{d}M \\
     &= \xi_0\left[\frac{M^{\alpha+1}}{\alpha + 1}\right]^{M_\textrm{max}}_{M_\textrm{min}} \\
     &= \xi_0\frac{M^{\alpha+1}_\textrm{max} - M^{\alpha+1}_\textrm{min}}{\alpha + 1}.
-\end{align}$$
+\end{align*}
 
 ### Total mass of stars
 $$\begin{align}
