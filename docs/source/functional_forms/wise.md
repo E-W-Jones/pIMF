@@ -25,20 +25,20 @@ $$
 
 We will also use the substitution $$u = \left(\frac{M}{M_c}\right)^\beta \Rightarrow\mathrm{d}M = \frac{M_c}{\beta}u^{\frac{1-\beta}{\beta}}\mathrm{d}u.$$
 ### Total number of stars
-$$\begin{align}
+\begin{align*}
 \int^{M_\textrm{max}}_{M_\textrm{min}}\xi(M)\mathrm{d}M 
     &= \xi_0\int^{M_\textrm{max}}_{M_\textrm{min}}M^\alpha\exp\left\{-\left(\frac{M}{M_c}\right)^\beta\right\}\mathrm{d}M \\
     &= \frac{\xi_0M_c^{\alpha+1}}{\beta}\int^{u(M_\textrm{max})}_{u(M_\textrm{min})}u^{\frac{\alpha+1}{\beta}-1}e^{-u}\mathrm{d}u \\
     &= \frac{\xi_0M_c^{\alpha+1}}{\beta}\left\{ \Gamma\left(\frac{\alpha+1}{\beta}, \left[\frac{M_\mathrm{max}}{M_c}\right]^\beta\right) - \Gamma\left(\frac{\alpha+1}{\beta}, \left[\frac{M_\mathrm{min}}{M_c}\right]^\beta\right) \right\}.
-\end{align}$$
+\end{align*}
 
 ### Total mass of stars
-$$\begin{align}
+\begin{align*}
 \int^{M_\textrm{max}}_{M_\textrm{min}}\xi(M)\mathrm{d}M 
     &= \xi_0\int^{M_\textrm{max}}_{M_\textrm{min}}M^{\alpha+1}\exp\left\{-\left(\frac{M}{M_c}\right)^\beta\right\}\mathrm{d}M \\
     &= \frac{\xi_0M_c^{\alpha+2}}{\beta}\int^{u(M_\textrm{max})}_{u(M_\textrm{min})}u^{\frac{\alpha+2}{\beta}-1}e^{-u}\mathrm{d}u \\
     &= \frac{\xi_0M_c^{\alpha+2}}{\beta}\left\{ \Gamma\left(\frac{\alpha+2}{\beta}, \left[\frac{M_\mathrm{max}}{M_c}\right]^\beta\right) - \Gamma\left(\frac{\alpha+2}{\beta}, \left[\frac{M_\mathrm{min}}{M_c}\right]^\beta\right) \right\}.
-\end{align}$$
+\end{align*}
 
 :::{seealso}
 * [Power Law (Salpeter 1955)](./salpeter.md)
