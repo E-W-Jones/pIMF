@@ -16,12 +16,12 @@ This is implemented in the {py:class}`~pimf.initialmassfunction.PowerLawIMF` cla
 \end{align*}
 
 ### Total mass of stars
-$$\begin{align}
+\begin{align*}
 \int^{M_\textrm{max}}_{M_\textrm{min}}M\xi(M)\mathrm{d}M 
     &= \xi_0\int^{M_\textrm{max}}_{M_\textrm{min}}M^{\alpha+1}\mathrm{d}M \\
     &= \xi_0\left[\frac{M^{\alpha+2}}{\alpha + 2}\right]^{M_\textrm{max}}_{M_\textrm{min}} \\
     &= \xi_0\frac{M^{\alpha+2}_\textrm{max} - M^{\alpha+2}_\textrm{min}}{\alpha + 2}.
-\end{align}$$
+\end{align*}
 
 These are only valid for $\alpha \neq -1$ and $\alpha \neq -2$, respectively. In either of these cases the integrals evaluate to $$\xi_0\ln\left(\frac{M_\textrm{max}}{M_\textrm{min}}\right).$$
 

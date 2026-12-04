@@ -10,11 +10,11 @@ $$
 \end{cases}
 $$
 with best fit values
-$$\begin{gather*}
+\begin{gather*}
 M_c = 0.079\\
 \sigma = 0.69 \\
 \alpha = 2.3.
-\end{gather*}$$
+\end{gather*}
 
 :::{note}
 In theory one is free to choose any transition mass. However, this has not been implemented.
@@ -31,7 +31,7 @@ As mentioned in [power law integrals](./salpeter.md#integrals), there are specia
 For details of the lognormal integrals, including the substitutions, see [Lognormal integrals](./lognormal.md#integrals). We will use the `scipy` implementation of the error function, [`scipy.special.erf`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.erf.html): $$\mathtt{erf}(z) = \frac{2}{\sqrt{\pi}} \int^{z}_{0} e^{-t^2}\mathrm{d}t.$$
 
 ### Total number of stars
-$$\begin{align*}
+\begin{align*}
 \int^{M_\textrm{max}}_{M_\textrm{min}} \xi(M)\mathrm{d}M
     &= \int^{1M_\odot}_{M_\textrm{min}} \frac{\xi_0}{M}\exp\left(\frac{-\left(\log M - \log M_c\right)^2}{2\sigma^2}\right)\mathrm{d}M
     + \int^{M_\textrm{max}}_{1M_\odot} \xi_0\xi_\textrm{continuity}M^{\alpha} \textrm{d}M \\
@@ -39,11 +39,11 @@ $$\begin{align*}
     + \left[\xi_0\xi_\textrm{continuity}\frac{M^{\alpha+1}}{\alpha+1}\right]^{M_\textrm{max}}_{1M_\odot} \\
     &= \xi_0\sigma\ln10\sqrt{\frac{\pi}{2}}\left\{\mathtt{erf}\left(\frac{\log(1M_\odot/M_c)}{\sqrt{2}\sigma}\right) - \mathtt{erf}\left(\frac{\log(M_\textrm{min}/M_c)}{\sqrt{2}\sigma}\right)\right\} \\
     &\quad + \xi_0 \xi_\textrm{continuity} \frac{M_\textrm{max}^{\alpha+1} - 1M_\odot^{\alpha+1}}{\alpha + 1}.
-\end{align*}$$
+\end{align*}
 
 ### Total mass of stars
 
-$$\begin{align*}
+\begin{align*}
 \int^{M_\textrm{max}}_{M_\textrm{min}} M\xi(M)\mathrm{d}M 
     &= \int^{1M_\odot}_{M_\textrm{min}} \xi_0\exp\left(\frac{-\left(\log M - \log M_c\right)^2}{2\sigma^2}\right)\mathrm{d}M
     + \int^{M_\textrm{max}}_{1M_\odot} \xi_0\xi_\textrm{continuity}M^{\alpha+1} \textrm{d}M \\
@@ -51,7 +51,7 @@ $$\begin{align*}
     &\quad + \left[\xi_0\xi_\textrm{continuity}\frac{M^{\alpha+2}}{\alpha+2}\right]^{M_\textrm{max}}_{1M_\odot} \\
     &= \xi_0\sigma\ln10\sqrt{\frac{\pi}{2}}\left\{\mathtt{erf}\left(\frac{\log(1M_\odot/M_c)}{\sqrt{2}\sigma} - \frac{\sigma\ln10}{\sqrt{2}}\right) - \mathtt{erf}\left(\frac{\log(M_\textrm{min}/M_c)}{\sqrt{2}\sigma} - \frac{\sigma\ln10}{\sqrt{2}}\right)\right\} \\
     &\quad + \xi_0 \xi_\textrm{continuity} \frac{M_\textrm{max}^{\alpha+2} - 1M_\odot^{\alpha+2}}{\alpha + 2}.
-\end{align*}$$
+\end{align*}
 
 :::{seealso}
 * [Power Law (Salpeter 1955)](./salpeter.md)
