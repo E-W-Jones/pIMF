@@ -1,5 +1,5 @@
 # Installation
-I will hopefully publish to [pypi](https://pypi.org) and [conda](https://docs.conda.io/en/latest/) once I have a setup.py file in version 1.0.
+I will hopefully publish to [pypi](https://pypi.org) and [conda](https://docs.conda.io/en/latest/) once I have a version 1.0.
 
 ## From source
 Download the source code, e.g. by cloning https://github.com/E-W-Jones/pIMF.
