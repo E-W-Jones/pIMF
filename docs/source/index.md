@@ -15,6 +15,7 @@
 ```{toctree}
 :maxdepth: 1
 self
+installation
 tutorial
 subclassing
 theory
