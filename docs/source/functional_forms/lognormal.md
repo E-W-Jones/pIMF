@@ -4,7 +4,7 @@ Suggested by, e.g., [Larson (1973)](https://ui.adsabs.harvard.edu/abs/1973MNRAS.
 $$\xi(M) = \xi_0\frac{1}{M}\exp\left(\frac{-\left(\log M - \log M_c\right)^2}{2\sigma^2}\right).$$
 
 ## Implemented in
-This is implemented in the {py:class}`~pimf.initialmassfunction.LognormalIMF` class, where the user is free to pick whatever parameters they like or use the default (same as above).
+This is implemented in the {py:class}`~pimf.initialmassfunction.LognormalIMF` class, where the user is free to pick whatever parameters they like.
 
 ## Integrals
 Behind the scenes we will use [`scipy.special.erf`](https://docs.scipy.org/doc/scipy/reference/generated/scipy.special.erf.html) to evaluate these integrals. Defining $$\mathtt{erf}(z) = \frac{2}{\sqrt{\pi}} \int^{z}_{0} e^{-t^2}\mathrm{d}t$$ and recalling $\int^{b}_{a}f(x)\mathrm{d}x = \int^{b}_{0}f(x)\mathrm{d}x - \int^{a}_{0}f(x)\mathrm{d}x$ we can write
