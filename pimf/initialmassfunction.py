@@ -224,8 +224,8 @@ class ChabrierIMF(InitialMassFunction):
     $$
     \\xi(m)dm = \\xi_0
     \\begin{cases}
-        \\frac{1}{m}\\exp\\left(\\frac{-\\left(\\log m - \\log m_c\\right)^2}{2\\sigma^2}\\right), & m \\leq 1M_\\odot\\\\
-        \\xi_\\textrm{continuity} m^{\\alpha}, & 1M_\\odot \\leq m
+        \\frac{1}{m}\\exp\\left(\\frac{-\\left(\\log m - \\log m_c\\right)^2}{2\\sigma^2}\\right), & m \\leq M_\\textrm{transistion}\\\\
+        \\xi_\\textrm{continuity} m^{\\alpha}, & M_\\textrm{transistion} \\leq m
     \\end{cases}
     $$
 
@@ -237,10 +237,17 @@ class ChabrierIMF(InitialMassFunction):
 
     With the default values this represents a Chabrier (2003) IMF.
     """
-    def __init__(self, mc=0.079, sigma=0.69, alpha=-2.3, normalisation="number", normalisation_value=1, Mmin=0.1, Mmax=100):
+    def __init__(self, mc=0.079, sigma=0.69, alpha=-2.3, Mtransition=1, normalisation="number", normalisation_value=1, Mmin=0.1, Mmax=100):
         self.mc = mc
         self.σ = sigma
         self.α = alpha
+        self.Mtransition = Mtransition
+
+        if self.mc > self.Mtransition:
+            raise ValueError("The characteristic mass of the lognormal section is greater than the transistion mass to the power law section.\n"
+                            f"{mc = }, {Mtransition = }.\n"
+                            "This doesn't make sense, please reduce mc or increase Mtransition.")
+
         self.ξcontinuity = self.calculate_continuity_constant()
         # Constants that go in front of integrals.
         self.lognormal_integral_constant = self.σ * np.log(10) * np.sqrt(np.pi/2)
@@ -275,11 +282,12 @@ class ChabrierIMF(InitialMassFunction):
         if isinstance(M, (np.ndarray, tuple, list)):
             M = np.asarray(M)
             out = np.zeros_like(M, dtype=float)
-            out[M < 1] = self.ξ0 * np.exp( - (np.log10(M[M < 1] / self.mc))**2 / (2*self.σ**2)) / M[M < 1]  # lognormal section
-            out[M >= 1] = self.ξ0 * self.ξcontinuity * M[M >= 1] ** self.α  # power-law section
+            lognormal_mask = M < self.Mtransition
+            out[lognormal_mask] = self.ξ0 * np.exp( - (np.log10(M[lognormal_mask] / self.mc))**2 / (2*self.σ**2)) / M[lognormal_mask]  # lognormal section
+            out[~lognormal_mask] = self.ξ0 * self.ξcontinuity * M[~lognormal_mask] ** self.α  # power-law section
             return out
         else:
-            if M < 1:  # Transition mass of 1Msol
+            if M < self.Mtransition:  # Transition mass of 1Msol
                 # lognormal section
                 return self.ξ0 * np.exp( - (np.log10(M / self.mc))**2 / (2*self.σ**2)) / M
             else:
@@ -299,10 +307,10 @@ class ChabrierIMF(InitialMassFunction):
         ```
         """
         # NOTE: This mu is different to the mu in self.integrate_product
-        μ1 = np.log10(min(1, Mmin) / self.mc) / (np.sqrt(2)*self.σ)
-        μ2 = np.log10(min(1, Mmax) / self.mc) / (np.sqrt(2)*self.σ)
+        μ1 = np.log10(min(self.Mtransition, Mmin) / self.mc) / (np.sqrt(2)*self.σ)
+        μ2 = np.log10(min(self.Mtransition, Mmax) / self.mc) / (np.sqrt(2)*self.σ)
         return self.ξ0 * ( self.lognormal_integral_constant * (special.erf(μ2) - special.erf(μ1))  # lognormal section
-                         + self.ξcontinuity * (max(1, Mmax)**(self.α+1) - max(1, Mmin)**(self.α+1)) / (self.α+1))  # power-law section
+                         + self.ξcontinuity * (max(self.Mtransition, Mmax)**(self.α+1) - max(self.Mtransition, Mmin)**(self.α+1)) / (self.α+1))  # power-law section
 
     def integrate_product(self, Mmin, Mmax):
         """
@@ -318,18 +326,17 @@ class ChabrierIMF(InitialMassFunction):
         """
         # This took a while and lots of wrong factors and stuff, so please refer to computer algebra immediately: https://www.integral-calculator.com/#expr=exp%28-%28log_10%28x%29%20-%20log_10%28c%29%29%5E2%2F%282sigma%5E2%29&simplify=1
         # NOTE: This mu is different to the mu in self.integrate
-        μ1 = (np.log10(min(1, Mmin)/self.mc) - self.σ**2*np.log(10)) / (np.sqrt(2)*self.σ)
-        μ2 = (np.log10(min(1, Mmax)/self.mc) - self.σ**2*np.log(10)) / (np.sqrt(2)*self.σ)
+        μ1 = (np.log10(min(self.Mtransition, Mmin)/self.mc) - self.σ**2*np.log(10)) / (np.sqrt(2)*self.σ)
+        μ2 = (np.log10(min(self.Mtransition, Mmax)/self.mc) - self.σ**2*np.log(10)) / (np.sqrt(2)*self.σ)
         return self.ξ0 * ( self.lognormal_product_integral_constant * (special.erf(μ2) - special.erf(μ1))
-                         + self.ξcontinuity * (max(1, Mmax)**(self.α+2) - max(1, Mmin)**(self.α+2)) / (self.α+2))  # power-law section
+                         + self.ξcontinuity * (max(self.Mtransition, Mmax)**(self.α+2) - max(self.Mtransition, Mmin)**(self.α+2)) / (self.α+2))  # power-law section
 
     def calculate_continuity_constant(self):
         """
         Calculate the continuity constant $\\xi_\\textrm{continuity}$ such that the lognormal and power law sections are continuous.
         """
-        transistion_mass = 1  # 1 solar mass transition
-        exponent = - (np.log10(transistion_mass / self.mc))**2 / (2*self.σ**2)
-        return transistion_mass ** (-self.α - 1) * np.exp(exponent)
+        exponent = - (np.log10(self.Mtransition / self.mc))**2 / (2*self.σ**2)
+        return self.Mtransition ** (-self.α - 1) * np.exp(exponent)
 
     def inverse_cdf(self, x):
         """
@@ -351,9 +358,8 @@ class ChabrierIMF(InitialMassFunction):
         """
         #### This implementation is really messy but I was having so much trouble getting it to work. I don't think I did anything different, and it suddenly was fine...
         αp1 = self.α + 1
-        Mtransition = 1  # In case we want to change our implementation from hardcoded Mtransition
         N = self.integrate(self.Mmin, self.Mmax)
-        xtransition = self.integrate(self.Mmin, Mtransition) / N  # N to go from our IMF normalisation to a PDF
+        xtransition = self.integrate(self.Mmin, self.Mtransition) / N  # N to go from our IMF normalisation to a PDF
         μ1 = np.log10(self.Mmin / self.mc) / (np.sqrt(2)*self.σ)
         # We need to consider two cases:
         # When we are above the transition
@@ -362,13 +368,13 @@ class ChabrierIMF(InitialMassFunction):
             x = np.asarray(x)
             out = np.zeros_like(x, dtype=float)
             out[x < xtransition] = self.mc * 10 ** ( (np.sqrt(2)*self.σ) * special.erfinv(N*x[x<xtransition]/(self.ξ0 * self.lognormal_integral_constant) + special.erf(μ1) )  )  # Below transition
-            out[x >= xtransition] = ((αp1 * N / (self.ξ0*self.ξcontinuity)) * (x[x >= xtransition] - xtransition) + Mtransition**αp1) ** (1 / αp1)  # Above transition
+            out[x >= xtransition] = ((αp1 * N / (self.ξ0*self.ξcontinuity)) * (x[x >= xtransition] - xtransition) + self.Mtransition**αp1) ** (1 / αp1)  # Above transition
             return out
         else:
             if x < xtransition:  # Below transition
                 return self.mc * 10 ** ( (np.sqrt(2)*self.σ) * special.erfinv(N*x/(self.ξ0 * self.lognormal_integral_constant) + special.erf(μ1) )  )
             else:  # Above transition
-                return ((αp1 * N / (self.ξ0*self.ξcontinuity)) * (x - xtransition) + Mtransition**αp1) ** (1 / αp1)
+                return ((αp1 * N / (self.ξ0*self.ξcontinuity)) * (x - xtransition) + self.Mtransition**αp1) ** (1 / αp1)
 
 class BrokenPowerLawIMF(InitialMassFunction):
     """
